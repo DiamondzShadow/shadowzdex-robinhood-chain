@@ -7,10 +7,11 @@
 import { readFileSync } from "node:fs";
 import { MongoClient } from "mongodb";
 
+// 2026-12-08: the DEX/Vault ops database (diamondz_ops, its own user) — moved off the BRMG music catalog.
 function loadMongoEnv() {
   const env = {};
   try {
-    for (const l of readFileSync(process.env.HOME + "/.brmg-mongo.env", "utf8").split("\n")) {
+    for (const l of readFileSync(process.env.HOME + "/.dex-mongo.env", "utf8").split("\n")) {
       const m = l.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
       if (m) env[m[1]] = m[2].replace(/^["']|["']$/g, "");
     }
@@ -24,7 +25,7 @@ async function cols() {
   const env = loadMongoEnv();
   _client = new MongoClient(env.MONGO_URI, { serverSelectionTimeoutMS: 8000 });
   await _client.connect();
-  const db = _client.db(env.MONGO_DB || "brmg_catalog");
+  const db = _client.db(env.MONGO_DB || "diamondz_ops");
   _lots = db.collection("rh_tax_lots");
   _realized = db.collection("rh_tax_realized");
   await _lots.createIndex({ wallet: 1, symbol: 1, status: 1, ts: 1 });
