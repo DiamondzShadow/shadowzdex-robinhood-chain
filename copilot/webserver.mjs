@@ -18,7 +18,7 @@ import * as ledger from "./ledger.mjs";
 import { loadVenues, decide, adapterDataFor } from "./bestex.mjs";
 
 const __dir = dirname(fileURLToPath(import.meta.url));
-const cfg = JSON.parse(readFileSync(join(__dir, "markets.json"), "utf8"));
+const cfg = JSON.parse(readFileSync(join(__dir, process.env.MARKETS_FILE ?? "markets.json"), "utf8"));
 const PORT = Number(process.env.PORT || 8800);
 
 function env() {
@@ -57,7 +57,7 @@ async function parse(instruction) {
   const symbols = Object.keys(cfg.markets).join(", ");
   const r = await fetch("https://api.fireworks.ai/inference/v1/chat/completions", {
     method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${E.FIREWORKS_API_KEY}` },
-    body: JSON.stringify({ model: "accounts/fireworks/models/gpt-oss-120b", temperature: 0, max_tokens: 160, response_format: { type: "json_object" },
+    body: JSON.stringify({ model: "accounts/fireworks/models/deepseek-v4p1-flash", reasoning_effort: "none", temperature: 0, max_tokens: 160, response_format: { type: "json_object" },
       messages: [
         { role: "system", content:
           `You turn a spoken trading instruction into JSON for a tokenized-stock agent. ` +
